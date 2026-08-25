@@ -74,6 +74,23 @@ class AirbyteWrapper:
         
         return parsed_job
     
+    def cancel_job(self, job_id: int = None):
+        '''Cancela un job de sync en progreso dado su ID'''
+        url = URLs.CANCEL_JOB
+        body = {
+            'id': job_id
+        }
+
+        try:
+            response = requests.post(url, headers=self.auth_headers, data=json.dumps(body))
+            response.raise_for_status()
+            res_obj = json.loads(response.text)
+            parsed_job = SyncJobResponse.from_dict(res_obj)
+        except requests.exceptions.HTTPError as err:
+            raise AirbyteAPIError(f"Error cancelando job: {err}") from err
+
+        return parsed_job
+
     def get_last_replication_job(self, connection_id: str = None):
         '''Retorna la información del último job realizado para una conexión específica dado su ID'''
         url = URLs.LAST_REPLICATION_JOB
